@@ -290,15 +290,21 @@ th,td{border-bottom:1px solid var(--bd);padding:6px;text-align:left}
 </section>
 </main>
 <div id="lg" style="position:fixed;inset:0;background:var(--bg);color:var(--tx);z-index:99;overflow:auto"><div style="max-width:420px;margin:8vh auto;padding:16px">
-<h1 style="font-size:22px">認証店 安全記録</h1>
+<h1 style="font-size:22px" id="lg_h">認証店 安全記録</h1>
 <div id="lg_load" class="note">読み込み中です。</div>
+<div id="lg_choose" style="display:none"><div class="note">ご利用の入口を選んでください。</div>
+<div style="display:grid;gap:10px;margin-top:12px">
+<button class="btn" type="button" data-e="member">会員の方（予約・事前アンケート）</button>
+<button class="btn" type="button" data-e="store">店舗の方（記録・予約の確認）</button>
+<button class="btn" type="button" data-e="hq">本部の方</button>
+<button class="btn sm" type="button" data-e="trial">体験レッスンのお申し込み</button></div></div>
 <div id="lg_form" style="display:none">
 <label>メールアドレス</label><input id="lg_e" type="email" autocomplete="username">
 <label>パスワード</label><input id="lg_p" type="password" autocomplete="current-password">
 <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="lg_in" type="button">ログイン</button><button class="btn sm" id="lg_up" type="button">新規登録</button></div>
 <div id="lg_msg" style="margin-top:10px"></div>
-<div class="note" style="margin-top:14px">初めての方は、メールアドレスとパスワード(8文字以上)を入力して、「新規登録」を押してください。登録後、店舗または本部が会員情報と紐づけると、ご利用いただけます。</div>
-<div style="margin-top:14px"><a href="#trial" id="lg_tr">体験レッスンのお申し込みはこちら</a></div>
+<div class="note" id="lg_nt" style="margin-top:14px">初めての方は、メールアドレスとパスワード(8文字以上)を入力して、「新規登録」を押してください。登録後、店舗または本部が会員情報と紐づけると、ご利用いただけます。</div>
+<div style="margin-top:14px"><a href="#trial" id="lg_tr">体験レッスンのお申し込みはこちら</a>　<a href="#" id="lg_back">入口を選び直す</a></div>
 </div>
 <div id="lg_pend" style="display:none"><div id="lg_pm" class="res wn" style="padding:14px"></div><button class="btn sm" id="lg_out" type="button" style="margin-top:12px">ログアウト</button></div>
 </div></div>
@@ -633,7 +639,16 @@ applyRole();
 liveJudge();
 setInterval(()=>{try{renderTk();renderHQ2()}catch(e){}},30000);
 const lgMsg=(t,ok)=>{const d=$("#lg_msg");d.innerHTML="";if(t){d.appendChild(el("div",t,"res "+(ok?"ok":"wn")))}};
-function showLogin(){$("#lg").style.display="block";$("#lg_load").style.display="none";$("#lg_form").style.display="block";$("#lg_pend").style.display="none"}
+const ENTRY=["hq","store","member"].includes(location.hash.slice(1))?location.hash.slice(1):"";
+const ENAME={hq:"本部",store:"店舗",member:"会員"};
+function showLogin(){$("#lg").style.display="block";$("#lg_load").style.display="none";$("#lg_pend").style.display="none";
+ if(!ENTRY){$("#lg_form").style.display="none";$("#lg_choose").style.display="block";return}
+ $("#lg_choose").style.display="none";$("#lg_form").style.display="block";
+ $("#lg_h").textContent="認証店 安全記録｜"+ENAME[ENTRY]+"の入口";
+ if(ENTRY==="hq"){$("#lg_up").style.display="none";$("#lg_nt").style.display="none"}
+ else if(ENTRY==="store"){$("#lg_nt").textContent="初めての方は、メールアドレスとパスワード(8文字以上)を入力して、「新規登録」を押してください。登録後、本部が店舗の設定をしたあと、ご利用いただけます。"}}
+document.querySelectorAll("#lg_choose [data-e]").forEach(b=>b.onclick=()=>{location.hash=b.dataset.e;location.reload()});
+$("#lg_back").onclick=e=>{e.preventDefault();location.hash="";location.reload()};
 function showPending(t){$("#lg").style.display="block";$("#lg_load").style.display="none";$("#lg_form").style.display="none";$("#lg_pend").style.display="block";$("#lg_pm").textContent=t}
 function logout(){sb.auth.signOut().then(()=>{location.hash="";location.reload()},()=>{location.reload()})}
 $("#lg_in").onclick=async()=>{const e=$("#lg_e").value.trim(),p=$("#lg_p").value;if(!e||!p){lgMsg("メールアドレスとパスワードを入力してください。");return}lgMsg("確認しています。",true);const {error}=await sb.auth.signInWithPassword({email:e,password:p});if(error){lgMsg("ログインできませんでした。メールアドレスとパスワードを確認してください。");return}location.reload()};
@@ -664,6 +679,9 @@ async function enter(session){
  if(error||!p){showPending("アカウントの情報を読み込めませんでした。時間をおいて、もう一度お試しください。");return}
  MYID=session.user.id;$("#who_e").textContent=p.email||session.user.email||"";$("#who").style.display="flex";
  ROLE=p.role;FIXED=p.role==="store"?(p.store||""):"";MYNAME=p.member_name||"";
+ if(ENTRY&&ROLE!==ENTRY){
+  if(ENTRY==="store"&&ROLE==="member"&&!MYNAME){showPending("ご登録を受け付けました。本部が店舗の設定をしたあと、ご利用いただけます。しばらくお待ちください。");return}
+  showPending("このアカウントは、"+ENAME[ROLE]+"用です。"+ENAME[ROLE]+"の入口からお入りください。（ログアウトして、入口を選び直してください）");return}
  if(ROLE==="member"&&!MYNAME){showPending("ご登録を受け付けました。店舗または本部が、会員情報と紐づけたあと、ご利用いただけます。しばらくお待ちください。");return}
  if(ROLE==="store"&&!FIXED){showPending("店舗の設定が済んでいません。本部が設定したあと、ご利用いただけます。");return}
  db=mkdb();await refresh();applyRole();
