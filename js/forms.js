@@ -95,4 +95,5 @@ $("#ni_go").onclick=()=>{const st=cur(),m=$("#ni_m").value.trim();
  if(!m){res("#ni_res","wn",["会員名を入力してください。"]);return}
  if(!$("#ni_ok").checked){res("#ni_res","wn",["本人の同意の確認が必要です。"]);return}
  save({type:"survey",store:st,member:m,sex:$("#ni_sex").value,birth:$("#ni_bd").value,h:$("#ni_h").value,w:$("#ni_w").value,d:$("#ni_d").value.trim(),p:$("#ni_p").value.trim(),alc:$("#ni_alc").value.trim(),sl:$("#ni_sl").value.trim(),ok:true,added:true});
- res("#ni_res","ok",["会員情報を保存しました。"]);["ni_m","ni_sex","ni_bd","ni_h","ni_w","ni_d","ni_p","ni_alc","ni_sl"].forEach(i=>$("#"+i).value="");$("#ni_ok").checked=false;render()};
+ const ex=rows.filter(r=>r.type==="enroll"&&r.store===st&&r.member===m).sort((a,b)=>a.at<b.at?-1:1).pop();let code=ex?ex.code:genCode();if(!ex)save({type:"enroll",store:st,member:m,code:code,exp:"2099-12-31"});
+ res("#ni_res","ok",["会員情報を保存しました。","会員登録コード："+code,"このコードは、会員情報のカードにも表示されます。"]);["ni_m","ni_sex","ni_bd","ni_h","ni_w","ni_d","ni_p","ni_alc","ni_sl"].forEach(i=>$("#"+i).value="");$("#ni_ok").checked=false;render()};
