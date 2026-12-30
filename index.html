@@ -5,7 +5,7 @@
 <title>認証店 安全記録</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="css/style.css?v=20261230c">
+<link rel="stylesheet" href="css/style.css?v=20261230d">
 </head>
 <body>
 <main>
@@ -47,7 +47,7 @@
 <button class="btn" id="c_go">記録する</button>
 <div id="c_res"></div>
 </section>
-<section id="s1"></section>
+<section id="s1"><input class="qq" type="search" placeholder="検索"><div id="ml_n" style="font-size:13px;color:var(--sub);margin:4px 0"></div><div id="ml_list" class="cards"></div></section>
 
 <section id="s2">
 <label>トレーナー</label><input id="h_t">
@@ -156,6 +156,14 @@
 <div id="tk_hist"></div>
 </section>
 <section id="s16">
+<div id="ni_wrap" class="card" style="margin-bottom:12px"><strong>新しい会員を追加する</strong>
+<div class="row"><div><label>会員名</label><input id="ni_m"></div><div><label>性別</label><select id="ni_sex"><option value="">選択してください</option><option>男性</option><option>女性</option></select></div></div>
+<div class="row"><div><label>生年月日</label><input id="ni_bd" type="date"></div><div><label>飲酒量（1日の平均）</label><input id="ni_alc" placeholder="（例）ビール350ml3本"></div></div>
+<div class="row"><div><label>身長（cm）</label><input id="ni_h" type="number"></div><div><label>体重（kg）</label><input id="ni_w" type="number"></div></div>
+<div class="row"><div><label>睡眠時間（1日の平均）</label><input id="ni_sl"></div><div><label>持病（ある場合）</label><input id="ni_d"></div></div>
+<label>既往歴・過去の怪我</label><textarea id="ni_p"></textarea>
+<div class="chk"><input type="checkbox" id="ni_ok"><span>本人から、個人情報の取り扱い（店舗・本部・医師への共有）の同意を得ています</span></div>
+<button class="btn" id="ni_go" type="button">会員を追加する</button><div id="ni_res"></div></div>
 <input class="qq" type="search" placeholder="検索">
 <div id="ci_n" style="font-size:13px;color:var(--sub);margin:4px 0"></div>
 <div id="ci_list" class="cards one"></div>
@@ -246,9 +254,9 @@
 </div>
 <div id="lg_pend" style="display:none"><div id="lg_pm" class="res wn" style="padding:14px"></div><div id="lg_inv" style="display:none;margin-top:12px"><label>店舗から渡された会員登録コード</label><input id="inv_c" autocomplete="off" style="text-transform:uppercase"><button class="btn" id="inv_go" type="button" style="margin-top:8px">コードを送信する</button><div id="inv_res"></div></div><button class="btn sm" id="lg_out" type="button" style="margin-top:12px">ログアウト</button></div>
 </div></div>
-<script src="js/core.js?v=20261230c"></script>
-<script src="js/shop.js?v=20261230c"></script>
-<script src="js/forms.js?v=20261230c"></script>
-<script src="js/auth.js?v=20261230c"></script>
+<script src="js/core.js?v=20261230d"></script>
+<script src="js/shop.js?v=20261230d"></script>
+<script src="js/forms.js?v=20261230d"></script>
+<script src="js/auth.js?v=20261230d"></script>
 </body>
 </html>

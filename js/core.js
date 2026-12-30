@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s);
 let Q="";
-const names=["体調確認・レッスン記録","レッスン記録","ヒヤリハット","事故報告","一覧・ランク","予約","店舗設定","認証状況・措置","事前アンケート","会員の事前アンケート確認","店舗の詳細","会員の状況","予約の状況","体調確認の履歴","事故・ヒヤリハット","回数券の管理","会員情報","体験","体験レッスンのお申し込み","予約完了","記録完了","アカウント管理"];
+const names=["体調確認・レッスン記録","会員レッスン記録","ヒヤリハット","事故報告","一覧・ランク","予約","店舗設定","認証状況・措置","事前アンケート","会員の事前アンケート確認","店舗の詳細","会員の状況","予約の状況","体調確認の履歴","事故・ヒヤリハット","回数券の管理","会員情報","体験","体験レッスンのお申し込み","予約完了","記録完了","アカウント管理"];
 let rows=[],db=null,note="";
 const KEY="ap_records_v2";
 let lastSave=Promise.resolve(false);
@@ -11,7 +11,7 @@ function el(t,x,c){const e=document.createElement(t);if(x!=null)e.textContent=x;
 function fmt(i){try{return new Date(i).toLocaleString("ja-JP")}catch(e){return i}}
 const nav=$("#nav");
 names.forEach((n,i)=>{const b=el("button",n);b.onclick=()=>show(i);nav.appendChild(b)});
-function show(i){const f=$("#sv_form");if(f)(i===19?$("#bd_host"):$("#s8")).appendChild(f);document.querySelectorAll("section").forEach((s,j)=>s.classList.toggle("on",i===j));[...nav.children].forEach((b,j)=>b.classList.toggle("on",i===j));if(i>=4)render();if(i===21&&typeof loadAc==="function")loadAc()}
+function show(i){const f=$("#sv_form");if(f)(i===19?$("#bd_host"):$("#s8")).appendChild(f);document.querySelectorAll("section").forEach((s,j)=>s.classList.toggle("on",i===j));[...nav.children].forEach((b,j)=>b.classList.toggle("on",i===j));if(i>=4||i===1)render();if(i===21&&typeof loadAc==="function")loadAc()}
 function boxes(id,list){const d=$(id);list.forEach(t=>{const w=el("label",null,"chk");const c=document.createElement("input");c.type="checkbox";c.value=t;w.appendChild(c);w.appendChild(el("span",t));d.appendChild(w)})}
 boxes("#c_why",["食事を取っていない","睡眠不足","仕事が忙しい（疲労）","二日酔い"]);
 boxes("#c_sym",["選択なし","首の痛み","しびれ","腫れ（打ち身などの外傷・ジム以外の運動による）","めまい","息切れ","胸の痛み"]);
@@ -90,9 +90,9 @@ function render(){
   H.forEach(r=>{by[r.trainer]=by[r.trainer]||[0,0];by[r.trainer][0]++;if(r.done)by[r.trainer][1]++});
   Object.keys(by).forEach(k=>hy.appendChild(el("div",k+"：提出 "+by[k][0]+" 件／完了 "+by[k][1]+" 件","item")));
   if(!H.length)hy.appendChild(el("div","提出はありません","item"));
-  const all=$("#all");all.innerHTML="";const lab={check:"体調確認",lesson:"レッスン",hiyari:"ヒヤリハット",accident:"事故報告",injury:"保険適用確定",survey:"事前アンケート"};
-  const qs=Q.trim().toLowerCase();const AL=[...V()].filter(r=>r.type!=="store"&&r.type!=="booking"&&r.type!=="cancel"&&r.type!=="refund"&&r.type!=="notice"&&r.type!=="status").filter(r=>!qs||(lab[r.type]+" "+fmt(r.at)+" "+JSON.stringify(r)).toLowerCase().includes(qs)).reverse();$("#q1n").textContent=qs?"該当 "+AL.length+" 件":"";(qs?AL:AL.slice(0,50)).forEach(r=>{const d=el("div",null,"item");d.appendChild(el("div",(r.store?"["+r.store+"] ":"")+lab[r.type]+"：" +(r.member||r.trainer||"")));
-    let s=fmt(r.at);if(r.type==="check")s+=" ／ "+r.result;if(r.type==="lesson")s+=" ／ "+(r.bkdate?"予約 "+r.bkdate+" "+r.bktime+"〜／":"")+(r.slot?r.slot+"／":"")+(r.ex||"").replace(/\n/g," ")+(r.memo?" ／メモ："+r.memo:"");if(r.type==="hiyari")s+=" ／ "+r.c;if(r.type==="survey")s+=" ／ 持病："+(r.d||"なし")+" ／ 既往："+(r.p||"なし")+" ／ "+r.h+"cm "+r.w+"kg";d.appendChild(el("small",s));all.appendChild(d)})}
+  const all=$("#all");all.innerHTML="";const lab={check:"体調確認",hiyari:"ヒヤリハット",accident:"事故報告",injury:"保険適用確定",survey:"事前アンケート"};
+  const qs=Q.trim().toLowerCase();const AL=[...V()].filter(r=>lab[r.type]).filter(r=>!qs||(lab[r.type]+" "+fmt(r.at)+" "+JSON.stringify(r)).toLowerCase().includes(qs)).reverse();$("#q1n").textContent=qs?"該当 "+AL.length+" 件":"";(qs?AL:AL.slice(0,50)).forEach(r=>{const d=el("div",null,"item");d.appendChild(el("div",(r.store?"["+r.store+"] ":"")+lab[r.type]+"："+(r.member||r.trainer||"")));
+    const L=[fmt(r.at)];if(r.type==="check")L.push("判定："+r.result);if(r.type==="hiyari")L.push("内容："+r.c);if(r.type==="survey"){L.push("持病："+(r.d||"なし"));L.push("既往歴："+(r.p||"なし"));if(r.h||r.w)L.push("身長 "+(r.h||"-")+"cm　体重 "+(r.w||"-")+"kg")}L.forEach(t=>d.appendChild(el("small",t)));all.appendChild(d)})}
 let rqT=0;function rq(){if(rqT)return;rqT=setTimeout(()=>{rqT=0;render()},120)}
 const SB_URL="https://pjqqwdgkxohnsgfrdhdl.supabase.co",SB_KEY="sb_publishable_3uQCk1NNxBjjOa5AD4BpNQ_RLliLIBC";
 const sb=supabase.createClient(SB_URL,SB_KEY);

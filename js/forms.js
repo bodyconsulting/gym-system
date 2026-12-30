@@ -28,7 +28,7 @@ function renderCI(){const M={};const g=r=>{if(!r.member||!r.store)return null;co
   o.memos.forEach(x=>{const d=el("div",x.text,"ml");d.appendChild(el("small",fmt(x.at)));b.appendChild(d)});
   if(ROLE==="store"){const ta=document.createElement("textarea");ta.value=CID[k]||"";ta.setAttribute("aria-label","追加記録");ta.oninput=()=>{CID[k]=ta.value};b.appendChild(ta);const bt=el("button","追加記録を保存する","btn sm");bt.onclick=()=>{const t=ta.value.trim();if(!t)return;save({type:"memo",store:o.store,member:o.m,text:t});CID[k]="";render()};b.appendChild(bt)}
   const c=o.c,sv=o.sv;return{title:o.m,badge:c?["カウンセリング記録あり",""]:["カウンセリング未記録","wn"],sub:o.store,
-   lines:(c?[["体験日",c.date],["担当",c.trainer],["既往歴・過去の怪我",c.h],["持病",c.b],["現在の痛み・コリ",c.p],["血圧",c.bs?c.bs+" / "+c.bd:""],["同意と説明",c.consent?"保険・個人情報・防犯カメラの同意と、体験が保険対象外の説明を確認済":""],["カウンセリングの内容",c.c],["体験の結果",c.result],["記録日時",fmt(c.at)]]:[]).concat(sv?[["事前アンケート",(svx(sv)?svx(sv)+"／":"")+(sv.h?sv.h+"cm ":"")+(sv.w?sv.w+"kg":"")+"／持病："+(sv.d||"なし")+"／既往："+(sv.p||"なし")]]:[]),btns:b}}),"該当 "+list.length+" 名",true)}
+   lines:(c?[["体験日",c.date],["担当",c.trainer],["既往歴・過去の怪我",c.h],["持病",c.b],["現在の痛み・コリ",c.p],["血圧",c.bs?c.bs+" / "+c.bd:""],["同意と説明",c.consent?"保険・個人情報・防犯カメラの同意と、体験が保険対象外の説明を確認済":""],["カウンセリングの内容",c.c],["体験の結果",c.result],["記録日時",fmt(c.at)]]:[]).concat(sv?[["性別",sv.sex],["生年月日",sv.birth],["身長",sv.h?sv.h+" cm":""],["体重",sv.w?sv.w+" kg":""],["持病",sv.d||"なし"],["既往歴・過去の怪我",sv.p||"なし"],["飲酒量",sv.alc],["睡眠",sv.sl]]:[]),btns:b}}),"該当 "+list.length+" 名")}
 
 
 const TR_DIS=["高血圧","脂質異常症（高コレステロール・高中性脂肪など）","糖尿病","高尿酸血症・痛風","肥満症","狭心症・心筋梗塞","不整脈","心不全","脳梗塞・脳出血・くも膜下出血","慢性腎臓病","肝疾患（脂肪肝・肝炎など）","喘息","慢性閉塞性肺疾患（COPD）","甲状腺の病気","貧血","骨粗しょう症","変形性膝関節症・変形性股関節症","腰椎椎間板ヘルニア・脊柱管狭窄症","関節リウマチ","うつ病・不安障害などの心の病気","睡眠時無呼吸症候群","てんかん","がん（治療中・経過観察中）"];
@@ -77,10 +77,17 @@ $("#tr_go").onclick=()=>{const S=stores(),st=S[$("#tr_store").value],date=$("#tr
   const box=el("div",null,"res ok");box.style.padding="18px";const t=el("div","体験レッスンのお申し込みが完了しました。");t.style.cssText="font-size:17px;font-weight:600";box.appendChild(t);
   [["店舗名",st.store],["住所",addr],["日時",dtxt],["お名前",nm]].forEach(a=>{if(!a[1])return;const r=el("div",a[0]+"："+a[1]);r.style.marginTop="8px";box.appendChild(r)});d.appendChild(box)});
  trSel="";["tr_m","tr_h","tr_w","tr_bo","tr_p","tr_bd","tr_alc","tr_sex"].forEach(i=>$("#"+i).value="");document.querySelectorAll("#tr_dis input,#tr_sl input").forEach(i=>i.checked=false);trUp();$("#tr_ok").checked=false;render()};
-const _r=render;render=function(){_r();renderStores();renderBook();renderCal();renderHQ();if(ROLE==="hq")renderHQ2();renderCIh();renderTk();fillBk();renderCI();renderTrial();fillMembers()};
+const _r=render;render=function(){_r();renderStores();renderBook();renderCal();renderHQ();renderML();if(ROLE==="hq")renderHQ2();renderCIh();renderTk();fillBk();renderCI();renderTrial();fillMembers()};
 $("#sv_go").onclick=()=>{const r={type:"survey",store:cur(),member:$("#sv_m").value.trim(),h:$("#sv_h").value,w:$("#sv_w").value,d:$("#sv_d").value.trim(),p:$("#sv_p").value.trim(),ok:$("#sv_ok").checked};
  if(!r.store||!r.member){res("#sv_res","wn",["店舗と会員名を入力してください。"]);return}
  if(!r.ok){res("#sv_res","wn",["個人情報の取り扱いへの同意が必要です。"]);return}
  save(r);res("#sv_res","ok",["送信しました。内容は店舗と本部が確認します。"]);render()};
 ["#bk_d","#bk_t","#bk_n","#store"].forEach(i=>$(i).addEventListener("change",renderBook));$("#bk_t").addEventListener("input",renderBook);$("#bk_m").addEventListener("input",()=>{renderBook();renderTk()});
-const RT={hq:[7,10,11,16,12,13,14,4,6,21],store:[5,17,16,9,15,6,0,2,3,4],member:[5,8],trial:[18]},RL={hq:"本部",store:"店舗",member:"会員",trial:"体験申込"};
+const RT={hq:[7,10,11,16,1,12,13,14,4,6,21],store:[5,17,16,1,9,15,6,0,2,3,4],member:[5,8],trial:[18]},RL={hq:"本部",store:"店舗",member:"会員",trial:"体験申込"};
+
+$("#ni_go").onclick=()=>{const st=cur(),m=$("#ni_m").value.trim();
+ if(!st){res("#ni_res","wn",["店舗が指定されていません。"]);return}
+ if(!m){res("#ni_res","wn",["会員名を入力してください。"]);return}
+ if(!$("#ni_ok").checked){res("#ni_res","wn",["本人の同意の確認が必要です。"]);return}
+ save({type:"survey",store:st,member:m,sex:$("#ni_sex").value,birth:$("#ni_bd").value,h:$("#ni_h").value,w:$("#ni_w").value,d:$("#ni_d").value.trim(),p:$("#ni_p").value.trim(),alc:$("#ni_alc").value.trim(),sl:$("#ni_sl").value.trim(),ok:true,added:true});
+ res("#ni_res","ok",["会員情報を保存しました。"]);["ni_m","ni_sex","ni_bd","ni_h","ni_w","ni_d","ni_p","ni_alc","ni_sl"].forEach(i=>$("#"+i).value="");$("#ni_ok").checked=false;render()};

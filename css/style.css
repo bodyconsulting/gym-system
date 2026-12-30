@@ -62,3 +62,4 @@ table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{border-bottom:1px solid var(--bd);padding:6px;text-align:left}
 
 .kv{display:flex;flex-direction:column}.kvr{display:grid;grid-template-columns:11em 1fr;gap:8px;padding:6px 0;border-top:1px solid var(--bd);font-size:14px}.kvr:first-child{border-top:0}.kvk{color:var(--sub)}.kvv{word-break:break-word;white-space:pre-wrap}
+.hq #ni_wrap{display:none}.item small{display:block}.cs{margin:0}
