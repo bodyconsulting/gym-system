@@ -31,7 +31,7 @@ function renderCI(){const M={};const g=r=>{if(!r.member||!r.store)return null;co
    const reg=rows.filter(r=>r.store===o.store&&r.member===o.m&&(r.type==="enroll"||r.type==="ticket"||r.type==="plan"||(r.type==="survey"&&r.added))).map(r=>r.at).sort()[0];
    const tb=rows.filter(r=>r.type==="booking"&&r.trial&&r.store===o.store&&r.member===o.m&&!rows.some(z=>z.type==="cancel"&&z.booking===r.id)).sort((a,b)=>a.at<b.at?1:-1)[0];
    if(ROLE==="store"&&tb&&!E)enrollUI(tb,b);
-   const ev=[["入会日",reg?fmt(reg).split(" ")[0]:"未入会"],["入会の状況",E?(used?"会員登録済み":"コード発行済み（会員登録の待ち）"):(dc?"見送り":(tb?"体験の申し込み済み（入会の判断前）":"-"))]];if(E){ev.push(["会員登録コード",E.code],["コードの状況",used?"使用済み（会員登録が済んでいます）":"未使用（有効期限 "+E.exp+" まで）"])}
+   const ev=[["入会日",reg?fmt(reg).split(" ")[0]:"未入会"],["入会の状況",E?(used?"会員登録済み":"コード発行済み（会員登録の待ち）"):(dc?"見送り":(tb?"体験の申し込み済み（入会の判断前）":"-"))]];if(E){ev.push(["会員登録コード",E.code],["コードの状況",used?"使用済み（会員登録が済んでいます）":"未使用"])}
    return{title:o.m,badge:c?["カウンセリング記録あり",""]:["カウンセリング未記録","wn"],sub:o.store,
    lines:ev.concat(c?[["体験日",c.date],["担当",c.trainer],["既往歴・過去の怪我",c.h],["持病",c.b],["現在の痛み・コリ",c.p],["血圧",c.bs?c.bs+" / "+c.bd:""],["同意と説明",c.consent?"保険・個人情報・防犯カメラの同意と、体験が保険対象外の説明を確認済":""],["カウンセリングの内容",c.c],["体験の結果",c.result],["記録日時",fmt(c.at)]]:[]).concat(sv?[["性別",sv.sex],["生年月日",sv.birth],["身長",sv.h?sv.h+" cm":""],["体重",sv.w?sv.w+" kg":""],["持病",sv.d||"なし"],["既往歴・過去の怪我",sv.p||"なし"],["飲酒量",sv.alc],["睡眠",sv.sl]]:[]),btns:b}}),"該当 "+list.length+" 名")}
 
