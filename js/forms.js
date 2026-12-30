@@ -27,8 +27,13 @@ function renderCI(){const M={};const g=r=>{if(!r.member||!r.store)return null;co
   if(!o.memos.length)b.appendChild(el("div","追加記録はありません","ml"));
   o.memos.forEach(x=>{const d=el("div",x.text,"ml");d.appendChild(el("small",fmt(x.at)));b.appendChild(d)});
   if(ROLE==="store"){const ta=document.createElement("textarea");ta.value=CID[k]||"";ta.setAttribute("aria-label","追加記録");ta.oninput=()=>{CID[k]=ta.value};b.appendChild(ta);const bt=el("button","追加記録を保存する","btn sm");bt.onclick=()=>{const t=ta.value.trim();if(!t)return;save({type:"memo",store:o.store,member:o.m,text:t});CID[k]="";render()};b.appendChild(bt)}
-  const c=o.c,sv=o.sv;return{title:o.m,badge:c?["カウンセリング記録あり",""]:["カウンセリング未記録","wn"],sub:o.store,
-   lines:(c?[["体験日",c.date],["担当",c.trainer],["既往歴・過去の怪我",c.h],["持病",c.b],["現在の痛み・コリ",c.p],["血圧",c.bs?c.bs+" / "+c.bd:""],["同意と説明",c.consent?"保険・個人情報・防犯カメラの同意と、体験が保険対象外の説明を確認済":""],["カウンセリングの内容",c.c],["体験の結果",c.result],["記録日時",fmt(c.at)]]:[]).concat(sv?[["性別",sv.sex],["生年月日",sv.birth],["身長",sv.h?sv.h+" cm":""],["体重",sv.w?sv.w+" kg":""],["持病",sv.d||"なし"],["既往歴・過去の怪我",sv.p||"なし"],["飲酒量",sv.alc],["睡眠",sv.sl]]:[]),btns:b}}),"該当 "+list.length+" 名")}
+  const c=o.c,sv=o.sv;const en=rows.filter(r=>r.type==="enroll"&&r.store===o.store&&r.member===o.m).sort((a,b)=>a.at<b.at?-1:1),dc=rows.some(r=>r.type==="decline"&&r.store===o.store&&r.member===o.m),E=en[en.length-1],used=E&&rows.some(r=>r.type==="enroll_used"&&r.code===E.code);
+   const reg=rows.filter(r=>r.store===o.store&&r.member===o.m&&(r.type==="enroll"||r.type==="ticket"||r.type==="plan"||(r.type==="survey"&&r.added))).map(r=>r.at).sort()[0];
+   const tb=rows.filter(r=>r.type==="booking"&&r.trial&&r.store===o.store&&r.member===o.m&&!rows.some(z=>z.type==="cancel"&&z.booking===r.id)).sort((a,b)=>a.at<b.at?1:-1)[0];
+   if(ROLE==="store"&&tb&&!E)enrollUI(tb,b);
+   const ev=[["入会日",reg?fmt(reg).split(" ")[0]:"未入会"],["入会の状況",E?(used?"会員登録済み":"コード発行済み（会員登録の待ち）"):(dc?"見送り":(tb?"体験の申し込み済み（入会の判断前）":"-"))]];if(E&&!used)ev.push(["会員登録コード",E.code],["コードの有効期限",E.exp+" まで"]);
+   return{title:o.m,badge:c?["カウンセリング記録あり",""]:["カウンセリング未記録","wn"],sub:o.store,
+   lines:ev.concat(c?[["体験日",c.date],["担当",c.trainer],["既往歴・過去の怪我",c.h],["持病",c.b],["現在の痛み・コリ",c.p],["血圧",c.bs?c.bs+" / "+c.bd:""],["同意と説明",c.consent?"保険・個人情報・防犯カメラの同意と、体験が保険対象外の説明を確認済":""],["カウンセリングの内容",c.c],["体験の結果",c.result],["記録日時",fmt(c.at)]]:[]).concat(sv?[["性別",sv.sex],["生年月日",sv.birth],["身長",sv.h?sv.h+" cm":""],["体重",sv.w?sv.w+" kg":""],["持病",sv.d||"なし"],["既往歴・過去の怪我",sv.p||"なし"],["飲酒量",sv.alc],["睡眠",sv.sl]]:[]),btns:b}}),"該当 "+list.length+" 名")}
 
 
 const TR_DIS=["高血圧","脂質異常症（高コレステロール・高中性脂肪など）","糖尿病","高尿酸血症・痛風","肥満症","狭心症・心筋梗塞","不整脈","心不全","脳梗塞・脳出血・くも膜下出血","慢性腎臓病","肝疾患（脂肪肝・肝炎など）","喘息","慢性閉塞性肺疾患（COPD）","甲状腺の病気","貧血","骨粗しょう症","変形性膝関節症・変形性股関節症","腰椎椎間板ヘルニア・脊柱管狭窄症","関節リウマチ","うつ病・不安障害などの心の病気","睡眠時無呼吸症候群","てんかん","がん（治療中・経過観察中）"];
