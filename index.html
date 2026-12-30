@@ -167,7 +167,7 @@ th,td{border-bottom:1px solid var(--bd);padding:6px;text-align:left}
 
 <section id="s6">
 <label>店舗名</label><input id="st_n">
-<label>住所</label><input id="st_a">
+<label>住所</label><div style="font-size:12px;color:var(--sub);margin:2px 0">体験レッスンの申し込み完了画面に表示されます。入力して、一番下の「店舗を登録・更新する」を押してください。</div><input id="st_a">
 <div class="row"><div><label>営業開始</label><input id="st_o" type="time" value="10:00"></div><div><label>営業終了</label><input id="st_c" type="time" value="21:00"></div></div>
 <div class="row"><div><label>1レッスンの分数</label><input id="st_d" type="number" value="60"></div><div><label>予約枠の刻み（分）</label><input id="st_s" type="number" value="30"></div></div>
 <label>トレーナー名（読点「、」で区切る）</label><input id="st_tr">
@@ -307,7 +307,7 @@ th,td{border-bottom:1px solid var(--bd);padding:6px;text-align:left}
 <div class="note" id="lg_nt" style="margin-top:14px">初めての方は、メールアドレスとパスワード(8文字以上)を入力して、「新規登録」を押してください。登録後、店舗または本部が会員情報と紐づけると、ご利用いただけます。</div>
 <div style="margin-top:14px"><a href="#trial" id="lg_tr">体験レッスンのお申し込みはこちら</a>　<a href="#" id="lg_back">入口を選び直す</a></div>
 </div>
-<div id="lg_pend" style="display:none"><div id="lg_pm" class="res wn" style="padding:14px"></div><button class="btn sm" id="lg_out" type="button" style="margin-top:12px">ログアウト</button></div>
+<div id="lg_pend" style="display:none"><div id="lg_pm" class="res wn" style="padding:14px"></div><div id="lg_inv" style="display:none;margin-top:12px"><label>店舗から渡された会員登録コード</label><input id="inv_c" autocomplete="off" style="text-transform:uppercase"><button class="btn" id="inv_go" type="button" style="margin-top:8px">コードを送信する</button><div id="inv_res"></div></div><button class="btn sm" id="lg_out" type="button" style="margin-top:12px">ログアウト</button></div>
 </div></div>
 <script>
 const $=s=>document.querySelector(s);
@@ -546,9 +546,26 @@ function renderCal(){const box=$("#cal");if(!box||MEMBER)return;box.innerHTML=""
       pn.appendChild(em);pn.appendChild(go);c.appendChild(pn)}}}}
   else{const nw=new Date(),same=ymdOf(nw)>=x.date;let pend=false;const cb=el("button","キャンセル","btn sm");cb.onclick=()=>{if(same&&!pend){pend=true;cb.textContent="当日キャンセルです。1回分消化されます。確定する";return}save({type:"cancel",booking:x.id,store:x.store,member:x.member,trainer:x.trainer,date:x.date,time:x.time,same,consumed:same?1:0});save({type:"notice",store:x.store,member:x.member,text:same?x.date+" "+x.time+"〜の予約を、当日にキャンセルしました。回数券を1回分消化します。":x.date+" "+x.time+"〜の予約をキャンセルしました。回数券の消化はありません。"});render()};
    const gb=el("button","体調確認・レッスン記録へ","btn sm");gb.style.marginLeft="6px";gb.onclick=()=>{fillBk();$("#c_bk").value=x.id;bkPick();show(0)};c.appendChild(cb);c.appendChild(gb)}
+  if(x.trial&&!canc)enrollUI(x,c);
   row.appendChild(c);list.appendChild(row)});
  if(!day.length)list.appendChild(el("div","この日の予約はありません","item"));box.appendChild(list)}
 
+const ENR={};
+function genCode(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",u=new Uint8Array(8);crypto.getRandomValues(u);return[...u].map(v=>A[v%32]).join("")}
+function enrollUI(x,c){
+ const ds=rows.filter(r=>(r.type==="enroll"||r.type==="decline")&&r.booking===x.id).sort((a,b)=>(a.at||"")<(b.at||"")?-1:1),L=ds[ds.length-1];
+ const box=el("div",null,"dd");box.appendChild(el("div","体験後の対応","lbl"));
+ if(L&&L.type==="enroll"){const used=rows.some(r=>r.type==="enroll_used"&&r.code===L.code);
+  box.appendChild(el("span",used?"入会：会員の登録が済んでいます":"入会：会員登録コードを渡してください","bdg ok"));
+  if(!used){const k=el("div",L.code);k.style.cssText="font-size:22px;font-weight:700;letter-spacing:3px;margin:6px 0";box.appendChild(k);box.appendChild(el("div","有効期限："+L.exp+"まで。会員の入口で新規登録をしたあと、このコードを入力してもらいます。","note"))}}
+ else{if(L)box.appendChild(el("span","見送り","bdg wn"));
+  const S=ENR[x.id]=ENR[x.id]||{p:""};
+  [["enroll","入会にする","入会にする。確定する（取り消せません）"],["decline","見送りにする","見送りにする。確定する（取り消せません）"]].forEach(a=>{if(a[0]==="decline"&&L)return;const b=el("button",S.p===a[0]?a[2]:a[1],"btn sm");b.style.marginRight="6px";b.onclick=()=>{
+   if(S.p!==a[0]){S.p=a[0];renderCal();return}S.p="";
+   if(a[0]==="enroll"){const d=new Date();d.setDate(d.getDate()+14);save({type:"enroll",booking:x.id,store:x.store,member:x.member,code:genCode(),exp:ymdOf(d)})}
+   else save({type:"decline",booking:x.id,store:x.store,member:x.member});
+   renderCal()};box.appendChild(b)})}
+ c.appendChild(box)}
 function inp(t,c,l,ph){const i=document.createElement("input");i.type=t;i.className=c;i.setAttribute("aria-label",l);if(ph)i.placeholder=ph;if(t==="number")i.step="any";return i}
 function numSets(b){[...b.querySelectorAll(".xt")].forEach((t,k)=>t.querySelector("span").textContent=(k+1)+"セット目")}
 function addSet(b){const box=b.querySelector(".xsets"),t=el("div",null,"xt");t.appendChild(el("span",""));t.appendChild(inp("text","xw","重量（kg）または自重","重量（kg）／自重"));t.appendChild(inp("number","xc","回数","回数"));const d=el("button","✕","xd");d.type="button";d.setAttribute("aria-label","このセットを削除");d.onclick=()=>{if(box.children.length>1){t.remove();numSets(b)}};t.appendChild(d);box.appendChild(t);numSets(b)}
@@ -654,7 +671,7 @@ function showLogin(){$("#lg").style.display="block";$("#lg_load").style.display=
  else if(ENTRY==="store"){$("#lg_nt").textContent="初めての方は、メールアドレスとパスワード(8文字以上)を入力して、「新規登録」を押してください。登録後、本部が店舗の設定をしたあと、ご利用いただけます。"}}
 document.querySelectorAll("#lg_choose [data-e]").forEach(b=>b.onclick=()=>{location.hash=b.dataset.e;location.reload()});
 $("#lg_back").onclick=e=>{e.preventDefault();location.hash="";location.reload()};
-function showPending(t){$("#lg").style.display="block";$("#lg_load").style.display="none";$("#lg_form").style.display="none";$("#lg_pend").style.display="block";$("#lg_pm").textContent=t}
+function showPending(t){$("#lg_inv").style.display="none";$("#lg").style.display="block";$("#lg_load").style.display="none";$("#lg_form").style.display="none";$("#lg_pend").style.display="block";$("#lg_pm").textContent=t}
 function logout(){sb.auth.signOut().then(()=>{location.hash="";location.reload()},()=>{location.reload()})}
 $("#lg_in").onclick=async()=>{const e=$("#lg_e").value.trim(),p=$("#lg_p").value;if(!e||!p){lgMsg("メールアドレスとパスワードを入力してください。");return}lgMsg("確認しています。",true);const {error}=await sb.auth.signInWithPassword({email:e,password:p});if(error){lgMsg("ログインできませんでした。メールアドレスとパスワードを確認してください。");return}location.reload()};
 $("#lg_up").onclick=async()=>{const e=$("#lg_e").value.trim(),p=$("#lg_p").value;if(!e||!p){lgMsg("メールアドレスとパスワードを入力してください。");return}if(p.length<8){lgMsg("パスワードは、8文字以上にしてください。");return}lgMsg("登録しています。",true);const {data,error}=await sb.auth.signUp({email:e,password:p});if(error){lgMsg("登録できませんでした。既に登録されているか、入力に誤りがあります。");return}if(data&&data.session){location.reload();return}lgMsg("確認のメールを送りました。メールの案内に従って確認したあと、ログインしてください。",true)};
@@ -679,6 +696,8 @@ async function loadAc(){const box=$("#ac_list");box.innerHTML="";$("#ac_res").in
    res("#ac_res",error?"ng":"ok",[error?"保存できませんでした。":(p.email||"アカウント")+"の設定を保存しました。"])};
   d.appendChild(bt);box.appendChild(d)});
  if(!data.length)box.appendChild(el("div","アカウントがありません。","item"))}
+$("#inv_go").onclick=async()=>{const c=$("#inv_c").value.trim();const o=$("#inv_res");o.innerHTML="";if(!c){res("#inv_res","wn",["コードを入力してください。"]);return}
+ const {error}=await sb.rpc("redeem_invite",{p_code:c});if(error){res("#inv_res","ng",[error.message||"登録できませんでした。"]);return}location.reload()};
 async function enter(session){
  const {data:p,error}=await sb.from("profiles").select("role,store,member_name,email").eq("id",session.user.id).maybeSingle();
  if(error||!p){showPending("アカウントの情報を読み込めませんでした。時間をおいて、もう一度お試しください。");return}
@@ -687,10 +706,10 @@ async function enter(session){
  if(ENTRY&&ROLE!==ENTRY){
   if(ENTRY==="store"&&ROLE==="member"&&!MYNAME){showPending("ご登録を受け付けました。本部が店舗の設定をしたあと、ご利用いただけます。しばらくお待ちください。");return}
   showPending("このアカウントは、"+ENAME[ROLE]+"用です。"+ENAME[ROLE]+"の入口からお入りください。（ログアウトして、入口を選び直してください）");return}
- if(ROLE==="member"&&!MYNAME){showPending("ご登録を受け付けました。店舗または本部が、会員情報と紐づけたあと、ご利用いただけます。しばらくお待ちください。");return}
+ if(ROLE==="member"&&!MYNAME){showPending("ご登録を受け付けました。店舗から渡された会員登録コードを入力してください。");$("#lg_inv").style.display="block";return}
  if(ROLE==="store"&&!FIXED){showPending("店舗の設定が済んでいません。本部が設定したあと、ご利用いただけます。");return}
  db=mkdb();await refresh();applyRole();
- if(ROLE==="member"){["#bk_m","#sv_m"].forEach(q=>{const e=$(q);if(e){e.value=MYNAME;e.readOnly=true}});renderBook();renderTk()}
+ if(ROLE==="member"){if(p.store){const ss=$("#store");if([...ss.options].some(o=>o.value===p.store)){ss.value=p.store;ss.dispatchEvent(new Event("change"))}}["#bk_m","#sv_m"].forEach(q=>{const e=$(q);if(e){e.value=MYNAME;e.readOnly=true}});renderBook();renderTk()}
  $("#lg").style.display="none";
  sb.channel("rec").on("postgres_changes",{event:"*",schema:"public",table:"records"},refreshSoon).subscribe();
  setInterval(refresh,30000)}
