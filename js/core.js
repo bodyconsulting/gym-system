@@ -95,7 +95,7 @@ function render(){
     const L=[fmt(r.at)];if(r.type==="check")L.push("判定："+r.result);if(r.type==="hiyari")L.push("内容："+r.c);if(r.type==="survey"){L.push("持病："+(r.d||"なし"));L.push("既往歴："+(r.p||"なし"));if(r.h||r.w)L.push("身長 "+(r.h||"-")+"cm　体重 "+(r.w||"-")+"kg")}L.forEach(t=>d.appendChild(el("small",t)));all.appendChild(d)})}
 let rqT=0;function rq(){if(rqT)return;rqT=setTimeout(()=>{rqT=0;render()},120)}
 const SB_URL="https://pjqqwdgkxohnsgfrdhdl.supabase.co",SB_KEY="sb_publishable_3uQCk1NNxBjjOa5AD4BpNQ_RLliLIBC";
-const sb=supabase.createClient(SB_URL,SB_KEY);
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"gym-auth-"+(["hq","store","member"].includes(location.hash.slice(1))?location.hash.slice(1):"x")}});
 let MYNAME="",MYID="";
 function mkdb(){return{doc:p=>({set:async r=>{const id=p.split("/")[1];let e=(await sb.from("records").insert({id,data:r})).error;if(e&&e.code==="23505")e=(await sb.from("records").update({data:r}).eq("id",id)).error;if(e)throw e}})}}
 async function loadAll(){const all=[];let from=0;for(;;){const {data,error}=await sb.from("records").select("data").order("created_at").range(from,from+999);if(error)throw error;data.forEach(x=>all.push(x.data));if(data.length<1000)break;from+=1000}return all}

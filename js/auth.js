@@ -16,7 +16,7 @@ function showLogin(){$("#lg").style.display="block";$("#lg_load").style.display=
  if(ENTRY==="hq"){$("#lg_up").style.display="none";$("#lg_nt").style.display="none"}
  else if(ENTRY==="store"){$("#lg_nt").textContent="初めての方は、メールアドレスとパスワード(8文字以上)を入力して、「新規登録」を押してください。登録後、本部が店舗の設定をしたあと、ご利用いただけます。"}}
 function showPending(t){$("#lg_inv").style.display="none";$("#lg").style.display="block";$("#lg_load").style.display="none";$("#lg_form").style.display="none";$("#lg_pend").style.display="block";$("#lg_pm").textContent=t}
-function logout(){sb.auth.signOut().then(()=>location.reload(),()=>location.reload())}
+function logout(){sb.auth.signOut({scope:"local"}).then(()=>location.reload(),()=>location.reload())}
 $("#lg_in").onclick=async()=>{const e=$("#lg_e").value.trim(),p=$("#lg_p").value;if(!e||!p){lgMsg("メールアドレスとパスワードを入力してください。");return}lgMsg("確認しています。",true);const {error}=await sb.auth.signInWithPassword({email:e,password:p});if(error){lgMsg("ログインできませんでした。メールアドレスとパスワードを確認してください。");return}location.reload()};
 $("#lg_up").onclick=async()=>{const e=$("#lg_e").value.trim(),p=$("#lg_p").value;if(!e||!p){lgMsg("メールアドレスとパスワードを入力してください。");return}if(p.length<8){lgMsg("パスワードは、8文字以上にしてください。");return}lgMsg("登録しています。",true);const {data,error}=await sb.auth.signUp({email:e,password:p});if(error){lgMsg("登録できませんでした。既に登録されているか、入力に誤りがあります。");return}if(data&&data.session){location.reload();return}lgMsg("確認のメールを送りました。メールの案内に従って確認したあと、ログインしてください。",true)};
 $("#lg_out").onclick=logout;$("#who_out").onclick=logout;
@@ -58,6 +58,7 @@ async function enter(session){
  setInterval(refresh,30000)}
 (async()=>{try{
  if(location.hash.slice(1)==="trial"){ROLE="trial";db=mkdb();await refresh();applyRole();$("#lg").style.display="none";setInterval(refresh,30000);return}
- const {data}=await sb.auth.getSession();
+ let {data}=await sb.auth.getSession();
+ if(!data||!data.session){try{const r=await sb.auth.refreshSession();data=r.data}catch(e){}}
  if(!data||!data.session){showLogin();return}
  await enter(data.session)}catch(e){showLogin();lgMsg("読み込めませんでした。ページを開き直してください。")}})();
