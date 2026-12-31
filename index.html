@@ -5,7 +5,7 @@
 <title>認証店 安全記録</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="css/style.css?v=20261231d">
+<link rel="stylesheet" href="css/style.css?v=20261231e">
 </head>
 <body>
 <main>
@@ -157,7 +157,8 @@
 </section>
 <section id="s16">
 <div id="ni_wrap" class="card" style="margin-bottom:12px"><strong>新しい会員を追加する</strong>
-<div class="row"><div><label>会員名</label><input id="ni_m"></div><div><label>性別</label><select id="ni_sex"><option value="">選択してください</option><option>男性</option><option>女性</option></select></div></div>
+<div class="row"><div><label>会員名</label><input id="ni_m"></div><div><label>メールアドレス（会員が登録に使うもの）</label><input id="ni_em" type="email" autocomplete="off"></div></div>
+<div class="row"><div><label>性別</label><select id="ni_sex"><option value="">選択してください</option><option>男性</option><option>女性</option></select></div></div>
 <div class="row"><div><label>生年月日</label><input id="ni_bd" type="date"></div><div><label>飲酒量（1日の平均）</label><input id="ni_alc" placeholder="（例）ビール350ml3本"></div></div>
 <div class="row"><div><label>身長（cm）</label><input id="ni_h" type="number"></div><div><label>体重（kg）</label><input id="ni_w" type="number"></div></div>
 <div class="row"><div><label>睡眠時間（1日の平均）</label><input id="ni_sl"></div><div><label>持病（ある場合）</label><input id="ni_d"></div></div>
@@ -247,11 +248,11 @@
 <div class="note" id="lg_nt" style="margin-top:14px">初めての方は、メールアドレスとパスワード(8文字以上)を入力して、「新規登録」を押してください。登録後、店舗または本部が会員情報と紐づけると、ご利用いただけます。</div>
 
 </div>
-<div id="lg_pend" style="display:none"><div id="lg_pm" class="res wn" style="padding:14px"></div><div id="lg_inv" style="display:none;margin-top:12px"><label>店舗から渡された会員登録コード</label><input id="inv_c" autocomplete="off" style="text-transform:uppercase"><button class="btn" id="inv_go" type="button" style="margin-top:8px">コードを送信する</button><div id="inv_res"></div></div><button class="btn sm" id="lg_out" type="button" style="margin-top:12px">ログアウト</button></div>
+<div id="lg_pend" style="display:none"><div id="lg_pm" class="res wn" style="padding:14px"></div><button class="btn sm" id="lg_out" type="button" style="margin-top:12px">ログアウト</button></div>
 </div></div>
-<script src="js/core.js?v=20261231d"></script>
-<script src="js/shop.js?v=20261231d"></script>
-<script src="js/forms.js?v=20261231d"></script>
-<script src="js/auth.js?v=20261231d"></script>
+<script src="js/core.js?v=20261231e"></script>
+<script src="js/shop.js?v=20261231e"></script>
+<script src="js/forms.js?v=20261231e"></script>
+<script src="js/auth.js?v=20261231e"></script>
 </body>
 </html>

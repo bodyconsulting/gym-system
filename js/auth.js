@@ -15,10 +15,10 @@ function showLogin(){$("#lg").style.display="block";$("#lg_load").style.display=
  $("#lg_h").textContent="認証店 安全記録｜"+ENAME[ENTRY]+"の入口";
  if(ENTRY==="hq"){$("#lg_up").style.display="none";$("#lg_nt").style.display="none"}
  else if(ENTRY==="store"){$("#lg_nt").textContent="初めての方は、メールアドレスとパスワード(8文字以上)を入力して、「新規登録」を押してください。登録後、本部が店舗の設定をしたあと、ご利用いただけます。"}}
-function showPending(t){$("#lg_inv").style.display="none";$("#lg").style.display="block";$("#lg_load").style.display="none";$("#lg_form").style.display="none";$("#lg_pend").style.display="block";$("#lg_pm").textContent=t}
+function showPending(t){$("#lg").style.display="block";$("#lg_load").style.display="none";$("#lg_form").style.display="none";$("#lg_pend").style.display="block";$("#lg_pm").textContent=t}
 function logout(){sb.auth.signOut({scope:"local"}).then(()=>location.reload(),()=>location.reload())}
 $("#lg_in").onclick=async()=>{const e=$("#lg_e").value.trim(),p=$("#lg_p").value;if(!e||!p){lgMsg("メールアドレスとパスワードを入力してください。");return}lgMsg("確認しています。",true);const {error}=await sb.auth.signInWithPassword({email:e,password:p});if(error){lgMsg("ログインできませんでした。メールアドレスとパスワードを確認してください。");return}location.reload()};
-$("#lg_up").onclick=async()=>{const e=$("#lg_e").value.trim(),p=$("#lg_p").value;if(!e||!p){lgMsg("メールアドレスとパスワードを入力してください。");return}if(p.length<8){lgMsg("パスワードは、8文字以上にしてください。");return}lgMsg("登録しています。",true);const {data,error}=await sb.auth.signUp({email:e,password:p});if(error){lgMsg("登録できませんでした。既に登録されているか、入力に誤りがあります。");return}if(data&&data.session){location.reload();return}lgMsg("確認のメールを送りました。メールの案内に従って確認したあと、ログインしてください。",true)};
+$("#lg_up").onclick=async()=>{const e=$("#lg_e").value.trim(),p=$("#lg_p").value;if(!e||!p){lgMsg("メールアドレスとパスワードを入力してください。");return}if(p.length<8){lgMsg("パスワードは、8文字以上にしてください。");return}lgMsg("登録しています。",true);const {data,error}=await sb.auth.signUp({email:e,password:p});if(error){lgMsg(/regist|exist/i.test(error.message||"")?"このメールアドレスは、すでに登録されています。ログインしてください。":"登録できませんでした。入力を確認してください。");return}if(data&&data.user&&data.user.identities&&data.user.identities.length===0){lgMsg("このメールアドレスは、すでに登録されています。ログインしてください。");return}if(data&&data.session){location.reload();return}lgMsg("確認のメールを送りました。メールの案内に従って確認したあと、ログインしてください。",true)};
 $("#lg_out").onclick=logout;$("#who_out").onclick=logout;
 $("#ac_re").onclick=()=>loadAc();
 const RN={member:"会員",store:"店舗",hq:"本部"};
@@ -39,8 +39,6 @@ async function loadAc(){const box=$("#ac_list");box.innerHTML="";$("#ac_res").in
    res("#ac_res",error?"ng":"ok",[error?"保存できませんでした。":(p.email||"アカウント")+"の設定を保存しました。"])};
   d.appendChild(bt);box.appendChild(d)});
  if(!data.length)box.appendChild(el("div","アカウントがありません。","item"))}
-$("#inv_go").onclick=async()=>{const c=$("#inv_c").value.trim();const o=$("#inv_res");o.innerHTML="";if(!c){res("#inv_res","wn",["コードを入力してください。"]);return}
- const {error}=await sb.rpc("redeem_invite",{p_code:c});if(error){res("#inv_res","ng",[error.message||"登録できませんでした。"]);return}location.reload()};
 async function enter(session){
  const {data:p,error}=await sb.from("profiles").select("role,store,member_name,email").eq("id",session.user.id).maybeSingle();
  if(error||!p){showPending("アカウントの情報を読み込めませんでした。時間をおいて、もう一度お試しください。");return}
@@ -49,7 +47,7 @@ async function enter(session){
  if(ENTRY&&ROLE!==ENTRY){
   if(ENTRY==="store"&&ROLE==="member"&&!MYNAME){showPending("ご登録を受け付けました。本部が店舗の設定をしたあと、ご利用いただけます。しばらくお待ちください。");return}
   showPending("このアカウントでは、この画面をご利用になれません。ログアウトして、ログインし直してください。");return}
- if(ROLE==="member"&&!MYNAME){showPending("ご登録を受け付けました。店舗から渡された会員登録コードを入力してください。");$("#lg_inv").style.display="block";return}
+ if(ROLE==="member"&&!MYNAME){let ok=null;try{const r=await sb.rpc("link_member_by_email");ok=r.data}catch(e){}if(ok){location.reload();return}showPending("ご登録を受け付けました。店舗にメールアドレスが登録されると、ご利用いただけます。店舗にお問い合わせください。");return}
  if(ROLE==="store"&&!FIXED){showPending("店舗の設定が済んでいません。本部が設定したあと、ご利用いただけます。");return}
  db=mkdb();await refresh();applyRole();
  if(ROLE==="member"){if(p.store){const ss=$("#store");if([...ss.options].some(o=>o.value===p.store)){ss.value=p.store;ss.dispatchEvent(new Event("change"))}}["#bk_m","#sv_m"].forEach(q=>{const e=$(q);if(e){e.value=MYNAME;e.readOnly=true}});renderBook();renderTk()}

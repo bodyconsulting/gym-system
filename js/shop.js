@@ -141,8 +141,7 @@ function enrollUI(x,c){
  const ds=rows.filter(r=>(r.type==="enroll"||r.type==="decline")&&r.booking===x.id).sort((a,b)=>(a.at||"")<(b.at||"")?-1:1),L=ds[ds.length-1];
  const box=el("div",null,"dd");box.appendChild(el("div","体験後の対応","lbl"));
  if(L&&L.type==="enroll"){const used=rows.some(r=>r.type==="enroll_used"&&r.code===L.code);
-  box.appendChild(el("span",used?"入会：会員の登録が済んでいます":"入会：会員登録コードを渡してください","bdg ok"));
-  if(!used){const k=el("div",L.code);k.style.cssText="font-size:22px;font-weight:700;letter-spacing:3px;margin:6px 0";box.appendChild(k);box.appendChild(el("div","会員の入口で新規登録をしたあと、このコードを入力してもらいます。","note"))}}
+  box.appendChild(el("span",used?"入会：会員の登録が済んでいます":"入会：会員情報にメールアドレスを登録してください","bdg ok"))}
  else{if(L)box.appendChild(el("span","見送り","bdg wn"));
   const S=ENR[x.id]=ENR[x.id]||{p:""};
   [["enroll","入会にする","入会にする。確定する（取り消せません）"],["decline","見送りにする","見送りにする。確定する（取り消せません）"]].forEach(a=>{if(a[0]==="decline"&&L)return;const b=el("button",S.p===a[0]?a[2]:a[1],"btn sm");b.style.marginRight="6px";b.onclick=()=>{

@@ -32,8 +32,8 @@ function renderCI(){const M={};const g=r=>{if(!r.member||!r.store)return null;co
    const reg0=rows.filter(r=>r.store===o.store&&r.member===o.m&&(r.type==="enroll"||r.type==="ticket"||r.type==="plan"||(r.type==="survey"&&r.added))).map(r=>r.at).sort()[0];const reg=mi&&mi.joined?mi.joined:reg0;
    const tb=rows.filter(r=>r.type==="booking"&&r.trial&&r.store===o.store&&r.member===o.m&&!rows.some(z=>z.type==="cancel"&&z.booking===r.id)).sort((a,b)=>a.at<b.at?1:-1)[0];
    if(ROLE==="store"&&tb&&!E)enrollUI(tb,b);
-   const stAuto=E?(used?"会員登録済み":"コード発行済み（会員登録の待ち）"):(dc?"見送り":(tb?"体験の申し込み済み（入会の判断前）":"-"));const regD=reg?(reg.length===10?reg:fmt(reg).split(" ")[0].replace(/\//g,"-")):"";const ev=[["入会日",regD?regD.replace(/-/g,"/"):"未入会"],["入会の状況",mi&&mi.status?mi.status:stAuto]];
-   if(ROLE==="store"||ROLE==="hq")memberEdit(b,k,o,sv,regD,mi&&mi.status?mi.status:stAuto,mi&&mi.status||"",mi&&mi.joined||"");if(E){ev.push(["会員登録コード",E.code],["コードの状況",used?"使用済み（会員登録が済んでいます）":"未使用"])}
+   const em0=[mi,sv].map(z=>z&&z.email).filter(Boolean)[0]||"";const stAuto=E?"入会":(dc?"見送り":(tb?"体験の申し込み済み（入会の判断前）":"-"));const regD=reg?(reg.length===10?reg:fmt(reg).split(" ")[0].replace(/\//g,"-")):"";const ev=[["入会日",regD?regD.replace(/-/g,"/"):"未入会"],["入会の状況",mi&&mi.status?mi.status:stAuto]];
+   if(ROLE==="store"||ROLE==="hq")memberEdit(b,k,o,sv,regD,mi&&mi.status?mi.status:stAuto,mi&&mi.status||"",mi&&mi.joined||"",em0);const em=[mi,sv].map(z=>z&&z.email).filter(Boolean)[0]||"";ev.push(["メールアドレス",em||"未登録"]);
    return{title:o.m,badge:c?["カウンセリング記録あり",""]:["カウンセリング未記録","wn"],sub:o.store,
    lines:ev.concat(c?[["体験日",c.date],["担当",c.trainer],["既往歴・過去の怪我",c.h],["持病",c.b],["現在の痛み・コリ",c.p],["血圧",c.bs?c.bs+" / "+c.bd:""],["同意と説明",c.consent?"保険・個人情報・防犯カメラの同意と、体験が保険対象外の説明を確認済":""],["カウンセリングの内容",c.c],["体験の結果",c.result],["記録日時",fmt(c.at)]]:[]).concat(sv?[["性別",sv.sex],["生年月日",sv.birth],["身長",sv.h?sv.h+" cm":""],["体重",sv.w?sv.w+" kg":""],["持病",sv.d||"なし"],["既往歴・過去の怪我",sv.p||"なし"],["飲酒量",sv.alc],["睡眠",sv.sl]]:[]),btns:b}}),"該当 "+list.length+" 名")}
 
@@ -96,21 +96,20 @@ $("#ni_go").onclick=()=>{const st=cur(),m=$("#ni_m").value.trim();
  if(!st){res("#ni_res","wn",["店舗が指定されていません。"]);return}
  if(!m){res("#ni_res","wn",["会員名を入力してください。"]);return}
  if(!$("#ni_ok").checked){res("#ni_res","wn",["本人の同意の確認が必要です。"]);return}
- save({type:"survey",store:st,member:m,sex:$("#ni_sex").value,birth:$("#ni_bd").value,h:$("#ni_h").value,w:$("#ni_w").value,d:$("#ni_d").value.trim(),p:$("#ni_p").value.trim(),alc:$("#ni_alc").value.trim(),sl:$("#ni_sl").value.trim(),ok:true,added:true});
- const ex=rows.filter(r=>r.type==="enroll"&&r.store===st&&r.member===m).sort((a,b)=>a.at<b.at?-1:1).pop();let code=ex?ex.code:genCode();if(!ex)save({type:"enroll",store:st,member:m,code:code,exp:"2099-12-31"});
- res("#ni_res","ok",["会員情報を保存しました。","会員登録コード："+code,"このコードは、会員情報のカードにも表示されます。"]);["ni_m","ni_sex","ni_bd","ni_h","ni_w","ni_d","ni_p","ni_alc","ni_sl"].forEach(i=>$("#"+i).value="");$("#ni_ok").checked=false;render()};
+ const em=$("#ni_em").value.trim().toLowerCase();save({type:"survey",store:st,member:m,email:em,sex:$("#ni_sex").value,birth:$("#ni_bd").value,h:$("#ni_h").value,w:$("#ni_w").value,d:$("#ni_d").value.trim(),p:$("#ni_p").value.trim(),alc:$("#ni_alc").value.trim(),sl:$("#ni_sl").value.trim(),ok:true,added:true});
+ res("#ni_res","ok",em?["会員情報を保存しました。","会員が、このメールアドレスで新規登録すると、自動でご利用いただけます。"]:["会員情報を保存しました。","メールアドレスが未入力です。会員情報の編集で登録すると、会員が新規登録したときに自動でご利用いただけます。"]);["ni_m","ni_em","ni_sex","ni_bd","ni_h","ni_w","ni_d","ni_p","ni_alc","ni_sl"].forEach(i=>$("#"+i).value="");$("#ni_ok").checked=false;render()};
 
 const ED={};
-function memberEdit(b,k,o,sv,regD,st,ovS,ovJ){const bt=el("button",ED[k]?"編集をやめる":"会員情報を編集する","btn sm");bt.onclick=()=>{ED[k]=!ED[k];render()};b.insertBefore(bt,b.firstChild);if(!ED[k])return;sv=sv||{};
+function memberEdit(b,k,o,sv,regD,st,ovS,ovJ,em0){const bt=el("button",ED[k]?"編集をやめる":"会員情報を編集する","btn sm");bt.onclick=()=>{ED[k]=!ED[k];render()};b.insertBefore(bt,b.firstChild);if(!ED[k])return;sv=sv||{};
  const w=el("div",null,"exb");w.style.margin="8px 0";const F={};
  const add=(id,lab,node)=>{const d=el("div",null,"kvr");d.appendChild(el("span",lab,"kvk"));d.appendChild(node);w.appendChild(d);F[id]=node;return node};
  const inp=(type,val)=>{const i=document.createElement("input");i.type=type;i.value=val||"";return i};
  const sel=(opts,val)=>{const s=document.createElement("select");[""].concat(opts).forEach(x=>{const p=document.createElement("option");p.value=x;p.textContent=x||"選択してください";s.appendChild(p)});if(val&&!opts.includes(val)){const p=document.createElement("option");p.value=val;p.textContent=val;s.appendChild(p)}s.value=val||"";return s};
- add("joined","入会日",inp("date",regD));
- add("status","入会の状況",sel(["体験の申し込み済み（入会の判断前）","コード発行済み（会員登録の待ち）","会員登録済み","見送り","退会"],st==="-"?"":st));
+ add("email","メールアドレス",inp("email",em0));add("joined","入会日",inp("date",regD));
+ add("status","入会の状況",sel(["体験の申し込み済み（入会の判断前）","入会","見送り","退会"],st==="-"?"":st));
  add("sex","性別",sel(["男性","女性"],sv.sex));add("birth","生年月日",inp("date",sv.birth));add("h","身長（cm）",inp("number",sv.h));add("w","体重（kg）",inp("number",sv.w));add("alc","飲酒量",inp("text",sv.alc));add("sl","睡眠",inp("text",sv.sl));
  const sv2=el("button","保存する","btn");sv2.style.marginTop="8px";sv2.onclick=()=>{const v=x=>F[x].value.trim();let n=0;
-  if(v("joined")!==regD||v("status")!==(st==="-"?"":st)){save({type:"memberinfo",store:o.store,member:o.m,joined:v("joined")!==regD?v("joined"):ovJ,status:v("status")!==(st==="-"?"":st)?v("status"):ovS});n++}
+  if(v("joined")!==regD||v("status")!==(st==="-"?"":st)||v("email").toLowerCase()!==em0){save({type:"memberinfo",store:o.store,member:o.m,email:v("email").toLowerCase(),joined:v("joined")!==regD?v("joined"):ovJ,status:v("status")!==(st==="-"?"":st)?v("status"):ovS});n++}
   const ch=["sex","birth","h","w","alc","sl"].some(x=>v(x)!==String(sv[x]||""));
   if(ch){save({type:"survey",store:o.store,member:o.m,sex:v("sex"),birth:v("birth"),h:v("h"),w:v("w"),alc:v("alc"),sl:v("sl"),d:sv.d||"",p:sv.p||"",ok:sv.ok!==undefined?sv.ok:true,edited:true});n++}
   ED[k]=false;render()};w.appendChild(sv2);
