@@ -91,8 +91,8 @@ function render(){
   Object.keys(by).forEach(k=>hy.appendChild(el("div",k+"：提出 "+by[k][0]+" 件／完了 "+by[k][1]+" 件","item")));
   if(!H.length)hy.appendChild(el("div","提出はありません","item"));
   const all=$("#all");all.innerHTML="";const lab={check:"体調確認",hiyari:"ヒヤリハット",accident:"事故報告",injury:"保険適用確定",survey:"事前アンケート"};
-  const qs=Q.trim().toLowerCase();const AL=[...V()].filter(r=>lab[r.type]).filter(r=>!qs||(lab[r.type]+" "+fmt(r.at)+" "+JSON.stringify(r)).toLowerCase().includes(qs)).reverse();$("#q1n").textContent=qs?"該当 "+AL.length+" 件":"";(qs?AL:AL.slice(0,50)).forEach(r=>{const d=el("div",null,"item");d.appendChild(el("div",(r.store?"["+r.store+"] ":"")+lab[r.type]+"："+(r.member||r.trainer||"")));
-    const L=[fmt(r.at)];if(r.type==="check")L.push("判定："+r.result);if(r.type==="hiyari")L.push("内容："+r.c);if(r.type==="survey"){L.push("持病："+(r.d||"なし"));L.push("既往歴："+(r.p||"なし"));if(r.h||r.w)L.push("身長 "+(r.h||"-")+"cm　体重 "+(r.w||"-")+"kg")}L.forEach(t=>d.appendChild(el("small",t)));all.appendChild(d)})}
+  const qs=Q.trim().toLowerCase();const AL=[...V()].filter(r=>lab[r.type]&&(r.type!=="survey"||r.pre)).filter(r=>!qs||(lab[r.type]+" "+fmt(r.at)+" "+JSON.stringify(r)).toLowerCase().includes(qs)).reverse();$("#q1n").textContent=qs?"該当 "+AL.length+" 件":"";(qs?AL:AL.slice(0,50)).forEach(r=>{const d=el("div",null,"item");d.appendChild(el("div",(r.store?"["+r.store+"] ":"")+lab[r.type]+"："+(r.member||r.trainer||"")));
+    const L=[fmt(r.at)];if(r.type==="check")L.push("判定："+r.result);if(r.type==="hiyari")L.push("内容："+r.c);if(r.type==="survey"){L.push("現在の身体の悩み："+(r.n||"なし"));L.push("痛み："+(r.pain||"なし"));L.push("運動内容の希望事項："+(r.wish||"なし"))}L.forEach(t=>d.appendChild(el("small",t)));all.appendChild(d)})}
 let rqT=0;function rq(){if(rqT)return;rqT=setTimeout(()=>{rqT=0;render()},120)}
 const SB_URL="https://pjqqwdgkxohnsgfrdhdl.supabase.co",SB_KEY="sb_publishable_3uQCk1NNxBjjOa5AD4BpNQ_RLliLIBC";
 const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"gym-auth-"+(["hq","store","member"].includes(location.hash.slice(1))?location.hash.slice(1):"x")}});

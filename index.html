@@ -5,7 +5,7 @@
 <title>認証店 安全記録</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="css/style.css?v=20270101a">
+<link rel="stylesheet" href="css/style.css?v=20270101b">
 </head>
 <body>
 <main>
@@ -126,11 +126,9 @@
 <section id="s8">
 <div id="sv_form">
 <p style="font-size:13px;color:var(--sub);margin-top:0">このアンケートは、レッスンを行う上で事前にお身体の状態を把握し、身体への負担や怪我を防ぐためのものとなっております。お手数をおかけしますが、ご協力をお願いいたします。</p>
-<label>会員名（仮名）</label><input id="sv_m">
-<div class="row"><div><label>身長（cm）</label><input id="sv_h" type="number"></div><div><label>体重（kg）</label><input id="sv_w" type="number"></div></div>
-<label>持病（ある場合）</label><input id="sv_d">
-<label>既往歴・過去の怪我</label><textarea id="sv_p"></textarea>
-<div class="chk"><input type="checkbox" id="sv_ok"><span>個人情報の取り扱い（店舗・本部・医師への共有）に同意します</span></div>
+<label>現在の身体の悩み</label><textarea id="sv_n"></textarea>
+<label>痛み</label><textarea id="sv_pain"></textarea>
+<label>運動内容の希望事項</label><textarea id="sv_wish"></textarea>
 <button class="btn" id="sv_go">送信する</button>
 <div id="sv_res"></div>
 </div>
@@ -250,9 +248,9 @@
 </div>
 <div id="lg_pend" style="display:none"><div id="lg_pm" class="res wn" style="padding:14px"></div><button class="btn sm" id="lg_out" type="button" style="margin-top:12px">ログアウト</button></div>
 </div></div>
-<script src="js/core.js?v=20270101a"></script>
-<script src="js/shop.js?v=20270101a"></script>
-<script src="js/forms.js?v=20270101a"></script>
-<script src="js/auth.js?v=20270101a"></script>
+<script src="js/core.js?v=20270101b"></script>
+<script src="js/shop.js?v=20270101b"></script>
+<script src="js/forms.js?v=20270101b"></script>
+<script src="js/auth.js?v=20270101b"></script>
 </body>
 </html>
