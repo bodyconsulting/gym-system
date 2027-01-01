@@ -130,7 +130,7 @@ function renderCal(){const box=$("#cal");if(!box||MEMBER)return;box.innerHTML=""
        const dt=new Date(x.date+"T00:00:00");save({type:"refund",booking:x.id,cancel:canc.id,store:x.store,member:x.member,date:x.date,time:x.time,reason:S0.reason,memo:S0.memo.trim()});save({type:"notice",store:x.store,member:x.member,text:(dt.getMonth()+1)+"月"+dt.getDate()+"日 "+x.time+"〜の当日キャンセル分の1回を、お戻ししました。理由："+RFN[S0.reason]+"。"});delete RFD[x.id];render()};
       pn.appendChild(em);pn.appendChild(go);c.appendChild(pn)}}}}
   else{const nw=new Date(),same=ymdOf(nw)>=x.date;let pend=false;const cb=el("button","キャンセル","btn sm");cb.onclick=()=>{if(same&&!pend){pend=true;cb.textContent="当日キャンセルです。1回分消化されます。確定する";return}save({type:"cancel",booking:x.id,store:x.store,member:x.member,trainer:x.trainer,date:x.date,time:x.time,same,consumed:same?1:0});save({type:"notice",store:x.store,member:x.member,text:same?x.date+" "+x.time+"〜の予約を、当日にキャンセルしました。回数券を1回分消化します。":x.date+" "+x.time+"〜の予約をキャンセルしました。回数券の消化はありません。"});render()};
-   const gb=el("button","体調確認・レッスン記録へ","btn sm");gb.style.marginLeft="6px";gb.onclick=()=>{fillBk();$("#c_bk").value=x.id;bkPick();show(0)};c.appendChild(cb);c.appendChild(gb)}
+   const gb=el("button","体調確認・レッスン記録へ","btn sm");gb.style.marginLeft="6px";gb.onclick=()=>{fillBk();$("#c_bk").value=x.id;bkPick();show(0)};c.appendChild(cb);if(!rows.some(z=>z.type==="lesson"&&z.booking===x.id))c.appendChild(gb)}
   if(x.trial&&!canc)enrollUI(x,c);
   row.appendChild(c);list.appendChild(row)});
  if(!day.length)list.appendChild(el("div","この日の予約はありません","item"));box.appendChild(list)}
